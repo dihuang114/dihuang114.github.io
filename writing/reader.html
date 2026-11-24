@@ -517,7 +517,7 @@
   var fileName = file;
   var post;
   try {
-    var response = await fetch('https://cloud.dihuang.vip/api/writing/posts/' + encodeURIComponent(fileName), { cache:'no-store' });
+    var response = await fetch('./data/' + encodeURIComponent(fileName) + '.json');
     if (!response.ok) throw new Error('文章不存在');
     post = await response.json();
   } catch (_) { body.textContent = '文章加载失败或不存在，请刷新重试'; return; }

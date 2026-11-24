@@ -458,7 +458,7 @@
 
   var posts;
   try {
-    var response = await fetch('https://cloud.dihuang.vip/api/writing/posts', { cache:'no-store' });
+    var response = await fetch('./data/posts.json');
     if (!response.ok) throw new Error('加载失败');
     posts = await response.json();
   } catch (_) { emptyState.textContent = '文章加载失败，请刷新重试'; emptyState.style.display = ''; return; }

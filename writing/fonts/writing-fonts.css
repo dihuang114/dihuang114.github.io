@@ -3,7 +3,7 @@
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url("https://cloud.dihuang.vip/writing/fonts/NotoSerifSC-Regular.b6137df8c0e8.woff2") format("woff2");
+  src: url("./NotoSerifSC-Regular.b6137df8c0e8.woff2") format("woff2");
 }
 
 @font-face {
@@ -11,7 +11,7 @@
   font-style: normal;
   font-weight: 700;
   font-display: swap;
-  src: url("https://cloud.dihuang.vip/writing/fonts/NotoSerifSC-Bold.7a7d43371394.woff2") format("woff2");
+  src: url("./NotoSerifSC-Bold.7a7d43371394.woff2") format("woff2");
 }
 
 html.writing-font-ready body {
