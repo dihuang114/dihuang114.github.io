@@ -4,7 +4,7 @@
  * 部署：需通过 http(s) 访问（如 scripts/serve_web.py），浏览器安装应用后可离线使用。
  */
 'use strict';
-const CACHE = 'dihuang-liuyao-v46';
+const CACHE = 'dihuang-liuyao-v47';
 const APP_URL = './';
 
 self.addEventListener('install', function (e) {

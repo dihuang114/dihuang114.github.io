@@ -183,7 +183,6 @@ textarea{width:100%;min-height:var(--touch);height:12rem;resize:vertical;line-he
 .archive-modes button{border:1px solid var(--ink);min-width:0}
 .archive-modes button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
 .archive-person{display:flex;align-items:center;gap:8px;font-size:var(--font-small);flex:1 1 12rem;min-width:0;max-width:20rem}
-.topline input#inpPerson{flex:0 1 10rem;width:10rem}
 .cal{font-size:var(--font-small);border:1px solid var(--ink);margin:8px 0;user-select:none}
 .cal .calhead{display:flex;align-items:center;justify-content:space-between;gap:4px;border-bottom:1px solid var(--ink);padding:4px}
 .cal .calhead b{text-align:center;overflow-wrap:anywhere}
@@ -231,8 +230,14 @@ input:focus,select:focus,textarea:focus{border-color:var(--ink);box-shadow:0 0 0
 button:disabled{cursor:wait;opacity:.55;transform:none}
 .seg{display:flex;flex-wrap:wrap;gap:8px}.seg button.active{background:var(--ink);color:var(--surface)}
 .qrow label{display:flex;flex-direction:column;gap:4px;min-width:0;font-size:var(--font-small)}
-.topline .qrow label input,.topline .qrow label textarea{flex:none;width:100%;font-size:var(--font-body)}
-.topline .qrow label #inpPerson{width:100%;flex:none}
+.topline .qrow input,.topline .qrow textarea{flex:none;width:100%;font-size:var(--font-body)}
+.person-field,.person-control{display:grid;min-width:0}
+.person-field{gap:4px}
+.person-control>:is(input,button){grid-area:1/1}
+.person-control input{padding-inline-end:calc(var(--touch) + 8px)}
+.person-control button{justify-self:end;display:grid;place-items:center;border:0;padding:0;background:transparent;box-shadow:none;z-index:1}
+.person-control button::after{content:"";width:.65em;height:.4em;background:currentColor;clip-path:polygon(0 0,100% 0,50% 100%)}
+.person-control button:focus-visible{outline-offset:-4px}
 .qrow .btn{align-self:flex-end}
 .suggest button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--hairline)}
 .gname{display:inline-block;font:inherit;padding:4px 8px;border:0;border-bottom:1px dashed #888;background:transparent}
@@ -507,7 +512,7 @@ html[data-android] #appMasthead{display:none}
   .cal .calhead button{padding:2px 5px}
   .hour-list{grid-template-columns:repeat(auto-fit,minmax(min(100%,8.5rem),1fr));gap:4px;margin-top:8px}
   .hour-item{padding:4px 6px;gap:2px 6px;font-size:var(--font-small)}
-  .topline .qrow label input,.topline .qrow label textarea{font-size:var(--font-small)}
+  .topline .qrow input,.topline .qrow textarea{font-size:var(--font-small)}
   #result>.headline{--touch:36px}
   .panbox{padding-inline:8px}
   .pan-titles .gname{min-height:36px}
@@ -615,7 +620,13 @@ html[data-android] #appMasthead{display:none}
     <div class="topline">
       <div class="result-meta"><span id="tlTime"></span><span id="tlMethod"></span></div>
       <div class="qrow">
-        <label for="inpPerson">求测人<input id="inpPerson" list="personOptions"></label>
+        <div class="person-field">
+          <label for="inpPerson">求测人</label>
+          <div class="person-control">
+            <input type="text" id="inpPerson" autocomplete="off">
+            <button type="button" id="btnPersonGroups" aria-label="选择求测人分组" aria-haspopup="dialog"></button>
+          </div>
+        </div>
         <label for="inpQuestion">占问问题<input type="text" id="inpQuestion"></label>
         <label for="resultGender">求测者性别<select id="resultGender"><option value="">未知</option><option>男</option><option>女</option></select></label>
         <label for="resultCat">占问种类<select id="resultCat"></select></label>
@@ -772,7 +783,7 @@ html[data-android] #appMasthead{display:none}
     <p>本软件完全免费。</p>
     <dl class="about-info">
       <dt>作者</dt><dd id="aboutAuthor">地荒</dd>
-      <dt>版本号</dt><dd id="aboutVersion">1.0.1</dd>
+      <dt>版本号</dt><dd id="aboutVersion">1.0.2</dd>
       <dt>QQ群</dt><dd>1131745654</dd>
       <dt>联系我</dt><dd><a href="mailto:1453973332@qq.com" target="_blank" rel="noopener">1453973332@qq.com</a></dd>
       <dt>爱发电</dt><dd><a href="https://ifdian.net/a/dihuang114" target="_blank" rel="noopener">https://ifdian.net/a/dihuang114</a></dd>
@@ -825,7 +836,6 @@ html[data-android] #appMasthead{display:none}
   <button id="tabSettingsBtn" data-tab="settings">设置</button>
 </div>
 
-<datalist id="personOptions"></datalist>
 <div id="uiStatus" class="notice" role="status" aria-live="polite"></div>
 <!-- 模板可直接打开；正式构建时将这四个本地依赖内嵌，生成可独立分发的单文件。 -->
 <script>;(function(root,factory){
@@ -13796,15 +13806,20 @@ window.LIUYAO_LICENSES = [
           pane.style.overflow = 'visible';
           // 输入内容可长于编辑框，截图中按正文完整换行。
           copy.querySelectorAll('.topline label').forEach(function (label) {
-            if ((hidePerson && label.htmlFor === 'inpPerson') || (hideQuestion && label.htmlFor === 'inpQuestion')) {
-              label.remove();
+            var personField = label.closest('.person-field');
+            if ((hidePerson && personField) || (hideQuestion && label.htmlFor === 'inpQuestion')) {
+              (personField || label).remove();
               return;
             }
-            var field = label.querySelector('input,select');
+            var field = (personField || label).querySelector('input,select');
             if (!field) return;
             var text = doc.createElement('span');
             text.className = 'capture-field';
             text.textContent = values[field.id] || '';
+            if (personField) {
+              field.parentElement.replaceWith(text);
+              return;
+            }
             var choice = field.nextElementSibling;
             if (choice && choice.classList.contains('choice-control')) choice.remove();
             field.replaceWith(text);
@@ -14360,6 +14375,33 @@ window.LIUYAO_LICENSES = [
   function personGroups() {
     return readStoredArray('lly_people').slice();
   }
+  $('btnPersonGroups').addEventListener('click', function () {
+    var button = this, field = $('inpPerson');
+    var dialog = document.createElement('dialog');
+    dialog.className = 'entry-dialog choice-dialog person-groups-dialog';
+    dialog.setAttribute('aria-label','选择求测人分组');
+    dialog.innerHTML = '<h2>选择求测人分组</h2><div class="choice-options"></div>' +
+      '<div class="btnrow"><button type="button">取消</button></div>';
+    var options = dialog.querySelector('.choice-options');
+    var cancel = dialog.querySelector('.btnrow button');
+    personGroups().forEach(function (name) {
+      var choice = document.createElement('button');
+      choice.type = 'button';
+      choice.textContent = name;
+      choice.setAttribute('aria-pressed',String(name === field.value.trim()));
+      choice.addEventListener('click',function () {
+        close();
+        if (field.value === name) return;
+        field.value = name;
+        field.dispatchEvent(new Event('change',{bubbles:true}));
+      });
+      options.appendChild(choice);
+    });
+    if (!options.children.length) options.textContent = '还没有求测人分组，可在档案的「按求测人」中添加。';
+    var current = options.querySelector('[aria-pressed="true"]');
+    var close = openEntryDialog(dialog,current || options.firstElementChild || cancel,function () { return button; });
+    cancel.addEventListener('click', close);
+  });
   function addPersonGroup(name) {
     var people = personGroups();
     return people.includes(name) || writeStoredArray('lly_people', people.concat(name));
@@ -14376,8 +14418,6 @@ window.LIUYAO_LICENSES = [
   $('groupByPerson').addEventListener('click', function () { setArchiveMode('person'); });
   $('groupByMethod').addEventListener('click', function () { setArchiveMode('method'); });
   function renderCatBar() {
-    var options = $('personOptions'); options.innerHTML = '';
-    personGroups().forEach(function (name) { var o = document.createElement('option'); o.value = name; options.appendChild(o); });
     var bar = $('catBar'), offset = bar.scrollLeft;
     var person = archiveMode === 'person', title = person ? '新增求测人' : '新增种类';
     $('addGroup').setAttribute('aria-label', title); $('addGroup').title = title;
