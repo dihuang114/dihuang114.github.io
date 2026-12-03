@@ -281,8 +281,12 @@ dialog.exportPanel::backdrop{background:#0006}
 .panbox.has-fu .pan-titles :is(.gname,.chart-palace){grid-column:3;justify-self:center;inline-size:max-content;max-inline-size:none}
 .panbox.has-fu .pan-titles .chart-palace{font-size:.86em;white-space:nowrap}
 .panbox.has-fu .pan-titles>.chart-change{container-type:inline-size}
-.panbox.has-fu .chart-change>.gname{padding-inline:0;min-inline-size:0;max-inline-size:calc(100cqi - 4em / 1.15 - 2 * var(--change-line-gap));white-space:normal;overflow-wrap:anywhere}
+.panbox.has-fu .chart-change>.gname{padding-inline:0;white-space:nowrap}
 .panbox.has-fu .chart-change>.chart-palace{max-inline-size:calc(100cqi - 4em / .86 - 2 * var(--change-line-gap));white-space:normal;overflow-wrap:anywhere}
+.panbox.has-fu:not(.static) .pan-grid{
+  --change-name-space:max(0px,calc(2.3em - var(--stroke-width) / 2));
+  padding-inline-end:var(--change-name-space);
+}
 .panbox.has-fu.static .pan-columns,.panbox.has-fu.static .line{grid-template-columns:2.25em 5em minmax(0,1fr)}
 .panbox.has-fu.static .pan-grid{min-width:calc(13em + 40px)}
 .pan-scroll{container:pan-width / inline-size}
@@ -293,8 +297,15 @@ dialog.exportPanel::backdrop{background:#0006}
   .panbox.has-fu .pan-grid{font-size:min(var(--font-pan),max(12px,calc((100cqi - 26px) / 18.5)));min-width:calc(18.5em + 26px)}
   .panbox.has-fu .pan-columns,.panbox.has-fu .line{grid-template-columns:2em 2.5em minmax(calc(8em + 8px),1.3fr) minmax(calc(6em + 6px),1fr)}
   .panbox.has-fu .pan-grid{--stroke-width:max(28px,2em);--base-line-gap:1px;--change-line-gap:1px;--change-line-inset:1px}
+  .panbox.has-fu:not(.static) .pan-grid{
+    --change-name-space:max(0px,calc(2em - var(--stroke-width) / 2));
+    font-size:min(var(--font-pan),max(12px,calc((100cqi - 26px) / 19.25)));
+    min-width:calc(19.25em + 26px);
+  }
+  .panbox.has-fu:not(.static) :is(.pan-columns,.line){
+    grid-template-columns:2em 2.25em minmax(calc(8em + 8px),1.3fr) minmax(calc(6em + 6px),1fr);
+  }
   .panbox.has-fu:not(.static) .pan-titles .gname{font-size:1em}
-  .panbox.has-fu .chart-change>.gname{max-inline-size:calc(100cqi - 4em - 2 * var(--change-line-gap))}
   .panbox.has-fu .line .fp>span{display:block;margin:0}
   .panbox.has-fu.static .pan-grid{font-size:min(var(--font-pan),max(12px,calc((100cqi - 16px) / 12.5)));min-width:calc(12.5em + 16px)}
   .panbox.has-fu.static .pan-columns,.panbox.has-fu.static .line{grid-template-columns:2em 2.5em minmax(calc(8em + 8px),1fr)}
@@ -315,6 +326,7 @@ html[data-desktop="windows"] .panbox.has-fu .pan-grid{
   --change-line-inset:var(--se-and-dong-width);
   font-size:min(var(--font-pan),max(12px,calc((100cqi - 38px) / 28.5)));
   min-width:calc(28.5em + 26px);
+  padding-inline-end:0;
 }
 html[data-desktop="windows"] .panbox.has-fu.static .pan-grid{
   font-size:min(var(--font-pan),max(12px,calc((100cqi - 28px) / 22.75)));
@@ -13017,7 +13029,7 @@ window.LIUYAO_LICENSES = [
     if (changed) writeStoredArray('lly_trash',trash);
     return trash;
   }
-  function deleteSaved(index, original) {
+  function deleteSaved(index, original, item) {
     var list = loadSaves();
     if (!list[index]) return;
     if (!sameArchivedRecord(list[index], original)) { flash('卦例已更新'); renderSaves(); return; }
@@ -13029,7 +13041,26 @@ window.LIUYAO_LICENSES = [
     list.splice(index,1);
     if (!storeSaves(list)) { writeStoredArray('lly_trash',trash); return; }
     loadTrash();
-    renderCatBar(); renderSaves(); renderSimilarCases(); tickFollowups();
+    renderSimilarCases(); tickFollowups();
+    function finish() {
+      if (!item.isConnected) return;
+      var restoreFocus = item.contains(document.activeElement) || (hadFocus && document.activeElement === document.body);
+      var adjacent = item.nextElementSibling || item.previousElementSibling;
+      var nextId = adjacent?.dataset.recordId;
+      renderCatBar(); renderSaves();
+      if (restoreFocus) {
+        var target = Array.from($('saveList').children).find(function (card) { return card.dataset.recordId === nextId; });
+        (target?.querySelector('.archive-body') || $('btnArchiveSort')).focus({preventScroll:true});
+      }
+    }
+    var hadFocus = item.contains(document.activeElement);
+    if (!item.animate || window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) { finish(); return; }
+    item.inert = true;
+    item.style.pointerEvents = 'none';
+    item.animate([
+      {height:item.getBoundingClientRect().height + 'px',opacity:1},
+      {height:'0px',opacity:0,marginBottom:'-8px',transform:'translateY(-4px)'}
+    ],{duration:180,easing:'ease-out',fill:'forwards'}).finished.then(finish,finish);
   }
   function restoreTrash(target) {
     var trash = loadTrash(), list = loadSaves();
@@ -13528,7 +13559,7 @@ window.LIUYAO_LICENSES = [
             else flash('暂无提示词');
           }),
         archiveAction('删除','<path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/>',
-          function () { deleteSaved(index,s); })
+          function () { deleteSaved(index,s,item); })
       );
       item.append(actions,card);
       card.querySelectorAll('select').forEach(bindChoice);
@@ -14423,8 +14454,8 @@ window.LIUYAO_LICENSES = [
     $('addGroup').setAttribute('aria-label', title); $('addGroup').title = title;
     $('addGroup').classList.toggle('hidden',archiveMode === 'method');
     bar.innerHTML = '';
-    bar.appendChild(catBtn('全部', curFilter === '全部'));
     if (archiveMode === 'method') {
+      bar.appendChild(catBtn('全部', curFilter === '全部'));
       ARCHIVE_METHODS.forEach(function (name) { bar.appendChild(catBtn(name,name === curFilter)); });
       bar.scrollLeft = offset;
       return;
@@ -14435,6 +14466,8 @@ window.LIUYAO_LICENSES = [
       var savedOrder = loadCatOrder().filter(function (n) { return names.includes(n); });
       names = Array.from(new Set(savedOrder.concat(names)));
     }
+    if (!names.includes(curFilter)) curFilter = '全部';
+    bar.appendChild(catBtn('全部', curFilter === '全部'));
     names.forEach(function (name) {
       var button = catBtn(name, name === curFilter);
       bindGroupActions(button, function () {
@@ -15149,7 +15182,7 @@ window.LIUYAO_LICENSES = [
     });
     return {saves:saves,trash:trash,settings:settings,rows:rows};
   }
-  function applyBackup(plan, local) {
+  function applyBackup(plan, local, replaceSettings) {
     var current = local.saves.find(function (record) { return record.id === activeSaveId; });
     var next = plan.saves.find(function (record) { return record.id === activeSaveId; });
     var changesOpenCase = activeSaveId && !sameBackupValue(current,next);
@@ -15158,6 +15191,11 @@ window.LIUYAO_LICENSES = [
     Object.entries(plan.settings).forEach(function (entry) {
       values[entry[0]] = Array.isArray(entry[1]) ? JSON.stringify(entry[1]) : entry[1];
     });
+    if (replaceSettings) {
+      Object.keys(backupSettings).forEach(function (key) {
+        if (!Object.hasOwn(plan.settings,key)) values[key] = null;
+      });
+    }
     values.lly_trash = JSON.stringify(plan.trash);
     values.lly_saves = JSON.stringify(plan.saves);
     Object.keys(local.raw).forEach(function (key) {
@@ -15167,7 +15205,8 @@ window.LIUYAO_LICENSES = [
     try {
       Object.entries(values).forEach(function (entry) {
         if (local.raw[entry[0]] === entry[1]) return;
-        localStorage.setItem(entry[0],entry[1]);
+        if (entry[1] === null) localStorage.removeItem(entry[0]);
+        else localStorage.setItem(entry[0],entry[1]);
         written.push(entry[0]);
       });
     } catch (error) {
@@ -15224,19 +15263,22 @@ window.LIUYAO_LICENSES = [
       }
     };
   }
+  async function downloadFullBackup(state, label) {
+    var payload = {format:backupFormat,version:backupVersion,appVersion:$('aboutVersion').textContent,createdAt:new Date().toISOString(),
+      data:{saves:state.saves,trash:state.trash,settings:state.settings}};
+    var name = '鸽阁六爻_' + label + '_v' + backupVersion + '_' + localDateTime(Date.now()).replace(/[:T]/g,'-') + '.json';
+    await downloadText(name,JSON.stringify(payload,null,2));
+  }
   $('btnBackup').onclick = async function () {
     var status = $('backupStatus');
     try {
-      var state = getBackupState(), appVersion = $('aboutVersion').textContent;
+      var state = getBackupState();
       Object.entries(backupSettings).forEach(function (entry) {
         var key = entry[0], type = entry[1][1];
         if (Object.hasOwn(state.settings,key)) return;
         state.settings[key] = type === 'boolean' ? String(key === 'lly_anonymous_share') : type === 'font' ? 'song' : [];
       });
-      var payload = {format:backupFormat,version:backupVersion,appVersion:appVersion,createdAt:new Date().toISOString(),
-        data:{saves:state.saves,trash:state.trash,settings:state.settings}};
-      var name = '鸽阁六爻_数据备份_v' + backupVersion + '_' + localDateTime(Date.now()).replace(/[:T]/g,'-') + '.json';
-      await downloadText(name,JSON.stringify(payload,null,2));
+      await downloadFullBackup(state,'数据备份');
       status.textContent = '备份文件已生成';
     } catch (error) { status.textContent = '备份失败：' + error.message; }
   };
@@ -15319,6 +15361,7 @@ window.LIUYAO_LICENSES = [
     else updateCalendarNowButton(now,currentCalendarHour(now));
   }, 60000);
 
+  /*__PRIVATE_SYNC__*/
   // ---------- PWA：安装应用（需 http 访问） ----------
   window.__paipanTest = { getResult: function () { return lastResult; }, parseCSV: parseCSV, parseXLSX: parseXLSX, importRows: function (rows) { return applyImport(planImport(rows)); }, reorderGroups: reorderGroups, dragSwap: dragSwap, downloadText: downloadText, buildExportCSV: buildExportCSV, buildAnalysisReport: buildAnalysisReport };
   if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
