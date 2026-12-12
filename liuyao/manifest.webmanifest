@@ -4,7 +4,7 @@
   "description": "鸽阁六爻 · 排盘 · 纳甲 · 爻辞 · 断卦提示词",
   "lang": "zh-CN",
   "display": "standalone",
-  "start_url": "./",
+  "start_url": "./%E5%85%AD%E7%88%BB%E6%8E%92%E7%9B%98.html",
   "scope": "./",
   "background_color": "#ffffff",
   "theme_color": "#111111",

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f8f8f8" />
+    <meta name="color-scheme" content="light" />
+    <title>物有始终 Everwas</title>
+    <meta name="description" content="记录物品的陪伴时光，留下与它有关的回忆。" />
+    <link rel="icon" href="mark.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="garden.css" />
+    <link rel="stylesheet" href="records.css" />
+    <script src="lunar.js" defer></script>
+    <script src="terminology.js" defer></script>
+    <script src="records.js" defer></script>
+    <script src="collage.js" defer></script>
+    <script src="garden.js" defer></script>
+    <script src="folder-drag.js" defer></script>
+  </head>
+  <body>
+    <header class="mast">
+      <div class="mast-inner">
+        <button class="brand" data-page="archive" aria-label="物有始终 Everwas 首页">
+          <img src="mark.svg" width="38" height="38" alt="" /><span class="brand-name"
+            ><strong>物有始终</strong><span lang="en">Everwas</span></span
+          >
+        </button>
+        <nav class="main-nav" aria-label="主导航"></nav>
+        <div class="mast-actions">
+          <button class="add" type="button" data-do="new">
+            <svg
+              aria-hidden="true"
+              width="1.2em"
+              height="1.2em"
+              viewBox="0 0 20 20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+            >
+              <path d="M10 3.5v13M3.5 10h13" />
+            </svg>
+            <span>录入物品</span>
+          </button>
+        </div>
+      </div>
+    </header>
+    <main id="main" tabindex="-1"></main>
+    <dialog id="space-dialog" class="space-dialog" aria-labelledby="space-title">
+      <div class="space-head">
+        <h2 id="space-title"></h2>
+        <button class="icon-btn" data-do="close-space" aria-label="关闭">
+          <svg
+            aria-hidden="true"
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+          >
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </button>
+      </div>
+      <div id="space-content"></div>
+    </dialog>
+    <noscript>请启用 JavaScript 以使用物有始终 Everwas。</noscript>
+  </body>
+</html>
